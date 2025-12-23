@@ -1,5 +1,5 @@
 
-import React from 'react';
+import React, { useRef, useEffect } from 'react';
 
 interface CodeEditorProps {
   code: string;
@@ -9,9 +9,26 @@ interface CodeEditorProps {
 }
 
 const CodeEditor: React.FC<CodeEditorProps> = ({ code, setCode, isCompiling, onCompile }) => {
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const gutterRef = useRef<HTMLDivElement>(null);
+
+  const lines = code.split('\n');
+  const lineNumbers = Array.from({ length: Math.max(lines.length, 1) }, (_, i) => i + 1);
+
+  const handleScroll = () => {
+    if (textareaRef.current && gutterRef.current) {
+      gutterRef.current.scrollTop = textareaRef.current.scrollTop;
+    }
+  };
+
+  // Synchronize initial scroll and updates
+  useEffect(() => {
+    handleScroll();
+  }, [code]);
+
   return (
     <div className="flex flex-col h-full bg-slate-950 rounded-xl border border-slate-800 overflow-hidden shadow-2xl">
-      <div className="px-4 py-3 bg-slate-900 flex justify-between items-center border-b border-slate-800">
+      <div className="px-4 py-3 bg-slate-900 flex justify-between items-center border-b border-slate-800 shrink-0">
         <div className="flex gap-2">
           <div className="w-3 h-3 rounded-full bg-red-500/80"></div>
           <div className="w-3 h-3 rounded-full bg-yellow-500/80"></div>
@@ -35,13 +52,31 @@ const CodeEditor: React.FC<CodeEditorProps> = ({ code, setCode, isCompiling, onC
           ) : 'Compile Contract'}
         </button>
       </div>
-      <textarea
-        value={code}
-        onChange={(e) => setCode(e.target.value)}
-        spellCheck={false}
-        className="flex-1 p-6 bg-transparent code-font text-sm leading-relaxed text-slate-300 outline-none resize-none placeholder:text-slate-700"
-        placeholder={`module 0x1::MyContract {\n    public entry fun init() {\n        // Code here\n    }\n}`}
-      />
+      <div className="flex-1 flex overflow-hidden relative">
+        {/* Line Numbers Gutter */}
+        <div 
+          ref={gutterRef}
+          className="w-12 bg-slate-900/50 border-r border-slate-800/50 flex flex-col text-right pr-3 py-6 select-none overflow-hidden shrink-0"
+        >
+          {lineNumbers.map((num) => (
+            <div key={num} className="code-font text-xs leading-relaxed text-slate-700 h-5">
+              {num}
+            </div>
+          ))}
+        </div>
+
+        {/* Textarea Editor */}
+        <textarea
+          ref={textareaRef}
+          value={code}
+          onChange={(e) => setCode(e.target.value)}
+          onScroll={handleScroll}
+          spellCheck={false}
+          className="flex-1 p-6 bg-transparent code-font text-sm leading-relaxed text-slate-300 outline-none resize-none placeholder:text-slate-700 custom-scrollbar"
+          placeholder={`module 0x1::MyContract {\n    public entry fun init() {\n        // Code here\n    }\n}`}
+          style={{ lineHeight: '1.25rem' }} // matches gutter h-5 (0.25rem * 5 = 1.25rem)
+        />
+      </div>
     </div>
   );
 };
