@@ -1,0 +1,5 @@
+{
+  "name": "Learn Movement",
+  "description": "A professional Move smart contract deployment platform for Movement and Aptos networks, allowing seamless compilation and bytecode-only deployment.",
+  "requestFramePermissions": []
+}
